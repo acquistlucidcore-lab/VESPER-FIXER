@@ -1,0 +1,35 @@
+name: Build VESPER FIXER EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+
+      - name: Compile VESPER_FIXER.exe
+        run: |
+          pyinstaller --onefile --uac-admin --console --clean --name VESPER_FIXER vesper_fixer.py
+
+      - name: Upload Compiled EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VESPER_FIXER_WINDOWS
+          path: dist/VESPER_FIXER.exe
+          retention-days: 30
